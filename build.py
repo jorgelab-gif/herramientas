@@ -32,7 +32,7 @@ TOOLS = [
             "Si eres cliente, puedes pedir con este formulario acceso de solo lectura a tus webs: verás las acciones, los cambios y su resultado.",
         ],
         "cta": "Pedir acceso de cliente",
-        "site": "https://jano-lab.com/",
+        "more": "https://jano-lab.com/",
     },
     {
         "slug": "crawl-lab",
@@ -243,11 +243,15 @@ def names_list():
     return ", ".join(names[:-1]) + " y " + names[-1]
 
 def index():
+    def card_meta(t):
+        if t.get("more"):
+            return f'<a class="button" href="{esc(t["more"])}">Ver más</a>'
+        return f'{badge(t)} <span class="state">{esc(t["state"])}</span>{site_link(t)}'
     cards = "\n".join(f"""    <li class="card">
-      <h2><a href="/{t['slug']}/">{esc(t['name'])}</a></h2>
+      <h2><a href="{esc(t.get('more') or '/' + t['slug'] + '/')}">{esc(t['name'])}</a></h2>
       <p class="card-tagline">{esc(t['tagline'])}</p>
       <p>{esc(t['summary'])}</p>
-      <p class="meta">{badge(t)} <span class="state">{esc(t['state'])}</span>{site_link(t)}</p>
+      <p class="meta">{card_meta(t)}</p>
     </li>""" for t in TOOLS)
     games = "\n".join(f"""    <li class="card">
       <h3><a href="{GAMES_URL}{u}">{esc(n)}</a></h3>
