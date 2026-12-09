@@ -1,0 +1,4 @@
+# La landing del QR no se indexa (incluye imágenes y la redirección a Claude)
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>
