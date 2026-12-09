@@ -36,3 +36,5 @@ HTML estático + PHP para el formulario. Pensado para el hosting de Banahosting 
 - `regalo/claude/index.php`: redirección al enlace largo de Claude. Cambia el enlace ahí.
 - Altas: `suscribir.php` (campo `lista` = newsletter o jano; responde JSON a la página) + `confirmar.php` (doble opt-in). Listas y textos de los correos en `privado/regalo.php`. Altas en `privado/suscriptores.csv` (fecha;email;lista;sector;origen;estado); importa solo las `confirmada`.
 - QR en `/mnt/project-files/qr-charla/` (apunta a https://herramientas.jorgelaborda.es/regalo/).
+- Medición con Gnomon (sin cookies), con la clave pública de jorgelaborda.es: en el repo va como `GNOMON_KEY_JORGELABORDA` y se sustituye al subir. Eventos propios: `pantalla` {p, como}, `pasar` {desde}, `volver`, `alta` {lista, sector} (+ conversión `signup`), `alta_error`, `alta_invalida` {lista, falta}, `elige_ia` {ia, plan}, `elige_plan` {plan, ia}, `abrir_ia` {ia, plan}, `copiar` {que, ia, plan}, `desplegable` {d}. Además s.js mide secciones y el inicio de formularios.
+- El QR lleva `?utm_source=qr&utm_medium=qr&utm_campaign=hamburguesia` para separar las visitas de la charla.

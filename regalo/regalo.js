@@ -11,6 +11,13 @@
       h: 'Pégalo en un chat nuevo de tu IA y cuéntale qué has cambiado.' }
   };
   var PAGO = {"chatgpt": "<strong>ChatGPT Plus o Pro:</strong> pídele a Jano «crea los recordatorios»: te pondrá una tarea a la hora exacta para cada revisión. Si conectas Google Calendar (Configuración › Apps), te deja las tres revisiones en tu calendario.", "gemini": "<strong>Google AI Pro:</strong> pídele a Jano «avísame el día de la revisión»: puede programarte el aviso a la hora exacta. Y con Gemini en Google Sheets puedes trabajar tu registro en tu hoja.", "claude": "<strong>Claude Pro o Max:</strong> con Claude Code (incluido en tu plan) puedes crearte tu propio Jano en tu ordenador: un Excel que se rellena solo y un aviso el día de cada revisión. Mira el bonus más abajo."};
+  // Medición anónima con Gnomon (sin cookies ni almacenamiento). Si Gnomon no carga, no pasa nada.
+  // Los eventos esperan en cola hasta que carga Gnomon, para no retrasar la página si tarda.
+  var q = [];
+  function flushQ() { while (window.gnomon && q.length) { var x = q.shift(); try { window.gnomon(x[0], x[1]); } catch (e) {} } }
+  function g(n, p) { q.push([n, p || {}]); flushQ(); }
+  window.addEventListener('load', flushQ);
+  function conv(n) { try { if (window.gnomonLab) window.gnomonLab.conv(n); } catch (e) {} }
   var st = { ia: null, pago: null };
   var $ = function (id) { return document.getElementById(id); };
   var go = $('go'), btn = $('go-btn');
@@ -35,6 +42,7 @@
   function pick(group, val, el) {
     document.querySelectorAll('[data-' + group + ']').forEach(function (b) { b.setAttribute('aria-pressed', b === el ? 'true' : 'false'); });
     st[group] = val;
+    g(group === 'ia' ? 'elige_ia' : 'elige_plan', group === 'ia' ? { ia: val, plan: st.pago || '-' } : { plan: val, ia: st.ia || '-' });
     render();
   }
   document.querySelectorAll('[data-ia]').forEach(function (b) { b.addEventListener('click', function () { pick('ia', b.dataset.ia, b); }); });
@@ -43,7 +51,10 @@
 
   // Pantallas: newsletter → lanzamiento de Jano → regalo.
   var screens = ['newsletter', 'jano', 'regalo'];
-  function show(id) {
+  var current = null;
+  function show(id, how) {
+    if (current !== id) g('pantalla', { p: id, como: how || 'inicio' });
+    current = id;
     screens.forEach(function (s) { $(s).hidden = s !== id; });
     var n = screens.indexOf(id) + 1;
     $('prog-t').textContent = n === 3 ? 'Paso 3 de 3 · tu regalo' : 'Paso ' + n + ' de 3';
@@ -53,7 +64,12 @@
   }
   var h0 = location.hash.slice(1); show(screens.indexOf(h0) >= 0 ? h0 : 'newsletter');
   document.querySelectorAll('[data-goto]').forEach(function (a) {
-    a.addEventListener('click', function (e) { e.preventDefault(); show(a.dataset.goto); });
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var from = current;
+      g(a.classList.contains('back') ? 'volver' : 'pasar', { desde: from });
+      show(a.dataset.goto, a.classList.contains('back') ? 'volver' : 'pasar');
+    });
   });
   function stamp(f) {
     return fetch('/token.php', { cache: 'no-store' }).then(function (r) { return r.json(); })
@@ -65,27 +81,38 @@
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       err.textContent = '';
-      if (!f.elements.email.checkValidity()) { err.textContent = 'Ese correo no parece válido. ¿Le falta la @ o el punto?'; f.elements.email.focus(); return; }
-      if (!f.elements.privacidad.checked) { err.textContent = 'Marca la casilla de consentimiento para que pueda escribirte.'; return; }
+      if (!f.elements.email.checkValidity()) { g('alta_invalida', { lista: f.dataset.lista, falta: 'correo' }); err.textContent = 'Ese correo no parece válido. ¿Le falta la @ o el punto?'; f.elements.email.focus(); return; }
+      if (!f.elements.privacidad.checked) { g('alta_invalida', { lista: f.dataset.lista, falta: 'consentimiento' }); err.textContent = 'Marca la casilla de consentimiento para que pueda escribirte.'; return; }
       btn.disabled = true; btn.textContent = 'Enviando…';
       ready.then(function () { return f.elements.s.value ? null : stamp(f); }).then(function () {
         return fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } });
       }).then(function (r) { return r.json(); }).then(function (d) {
         if (!d.ok) throw new Error((d.errors || []).join(' '));
         toast('¡Hecho! Revisa tu correo para confirmar.');
+        g('alta', { lista: f.dataset.lista, sector: (f.elements.sector && f.elements.sector.value) || '-' });
+        conv('signup');
         var next = $('email-jano');
         if (f.dataset.lista === 'newsletter' && next && !next.value) next.value = f.elements.email.value;
-        show(f.dataset.next);
+        show(f.dataset.next, 'alta');
       }).catch(function (x) {
+        g('alta_error', { lista: f.dataset.lista });
         err.textContent = x.message || 'No se ha podido enviar. Inténtalo otra vez o pulsa Pasar.';
         ready = stamp(f).catch(function () {});
       }).then(function () { btn.disabled = false; btn.textContent = btn.dataset.label; });
     });
   });
 
+  btn.addEventListener('click', function () {
+    if (st.ia && st.ia !== 'otra') g('abrir_ia', { ia: st.ia, plan: st.pago || '-' });
+  });
+  document.querySelectorAll('details').forEach(function (d) {
+    d.addEventListener('toggle', function () { if (d.open) g('desplegable', { d: d.querySelector('summary').textContent.trim() }); });
+  });
+
   var toastT;
   function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 2200); }
   function copy(id) {
+    g('copiar', { que: id, ia: st.ia || '-', plan: st.pago || '-' });
     var text = $(id).textContent;
     var ok = function () { toast('¡Copiado! Ahora pégalo en tu IA'); };
     if (navigator.clipboard && window.isSecureContext) {
