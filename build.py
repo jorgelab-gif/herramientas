@@ -32,6 +32,7 @@ TOOLS = [
             "Si eres cliente, puedes pedir con este formulario acceso de solo lectura a tus webs: verás las acciones, los cambios y su resultado.",
         ],
         "cta": "Pedir acceso de cliente",
+        "site": "https://jano-lab.com/",
     },
     {
         "slug": "crawl-lab",
@@ -139,6 +140,12 @@ TOOLS = [
     },
 ]
 
+GAMES_URL = "https://cosas.jorgelaborda.es/"
+GAMES = [
+    ("Criar como puedas", "criar/", "Dos equipos crían a su bebé de 0 a 18 años a base de decisiones. Para cenas, con dos móviles."),
+    ("El Espejo del Subconsciente", "elespejo/", "Tests de psicología para jugar en grupo pasándose el móvil. En español y francés."),
+]
+
 CUR = ' aria-current="page"'
 MAIN = "https://jorgelaborda.es"
 LOGO = MAIN + "/wp-content/uploads/2022/12/cropped-Joorge-logo.png"
@@ -220,6 +227,14 @@ def page(title, desc, path, body, noindex=False):
 </html>
 """
 
+def host(url):
+    return url.split("//")[1].rstrip("/")
+
+def site_link(t):
+    if not t.get("site"):
+        return ""
+    return f' <a class="site-link" href="{esc(t["site"])}">Web: {esc(host(t["site"]))}</a>'
+
 def badge(tool):
     return f'<span class="badge badge-{tool["access"]}">{esc(tool["access_label"])}</span>'
 
@@ -232,8 +247,12 @@ def index():
       <h2><a href="/{t['slug']}/">{esc(t['name'])}</a></h2>
       <p class="card-tagline">{esc(t['tagline'])}</p>
       <p>{esc(t['summary'])}</p>
-      <p class="meta">{badge(t)} <span class="state">{esc(t['state'])}</span></p>
+      <p class="meta">{badge(t)} <span class="state">{esc(t['state'])}</span>{site_link(t)}</p>
     </li>""" for t in TOOLS)
+    games = "\n".join(f"""    <li class="card">
+      <h3><a href="{GAMES_URL}{u}">{esc(n)}</a></h3>
+      <p>{esc(d)}</p>
+    </li>""" for n, u, d in GAMES)
     body = f"""<section class="hero">
   <div class="wrap">
     <h1>Herramientas propias</h1>
@@ -244,6 +263,13 @@ def index():
 <section class="wrap">
   <ul class="grid">
 {cards}
+  </ul>
+</section>
+<section class="wrap games" aria-labelledby="juegos">
+  <h2 id="juegos">Y para jugar</h2>
+  <p>No todo es trabajo: también hago juegos para jugar con amigos desde el móvil, sin instalar nada. Están en <a href="{GAMES_URL}">cosas.jorgelaborda.es</a>.</p>
+  <ul class="grid">
+{games}
   </ul>
 </section>"""
     return page("Herramientas de Jorge Laborda",
@@ -315,7 +341,7 @@ def form(t):
 def access_block(t):
     if t.get("external"):
         site = t.get("site", t["external"])
-        return f"""    <p><a class="button" href="{esc(t['external'])}">{esc(t['cta'])}</a> &nbsp; <a href="{esc(site)}">Ir a {esc(site.split('//')[1].rstrip('/'))}</a></p>"""
+        return f"""    <p><a class="button" href="{esc(t['external'])}">{esc(t['cta'])}</a> &nbsp; <a href="{esc(site)}">Ir a {esc(host(site))}</a></p>"""
     return f"""    <h3>Solicitar acceso</h3>
 {form(t)}"""
 
@@ -328,7 +354,7 @@ def tool_page(t):
   <p class="crumbs"><a href="/">Herramientas</a> / {esc(t['name'])}</p>
   <h1>{esc(t['name'])}</h1>
   <p class="lead">{esc(t['tagline'])}</p>
-  <p class="meta">{badge(t)} <span class="state">{esc(t['state'])}</span></p>
+  <p class="meta">{badge(t)} <span class="state">{esc(t['state'])}</span>{site_link(t)}</p>
 
   <section>
     <h2>Para qué sirve</h2>

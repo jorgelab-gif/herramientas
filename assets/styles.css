@@ -133,3 +133,11 @@ h3 { font-size: 1.2rem; margin: 2rem 0 .7rem; }
 @media (prefers-reduced-motion: no-preference) {
   .card, .button { transition: border-color .15s, background-color .15s; }
 }
+
+/* Enlace a la web propia y juegos */
+.site-link { margin-left: .5rem; font-weight: 600; position: relative; z-index: 1; }
+.games { padding-bottom: 3rem; }
+.card h3 { margin: 0 0 .3rem; font-size: 1.2rem; }
+.card h3 a { color: var(--contrast); text-decoration: none; }
+.card h3 a::after { content: ""; position: absolute; inset: 0; }
+.card h3 a:focus-visible { outline: none; }
