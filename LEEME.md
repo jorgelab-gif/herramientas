@@ -30,3 +30,9 @@ HTML estático + PHP para el formulario. Pensado para el hosting de Banahosting 
 
 - `wordpress/tarjeta-bloques.html`: bloques de Gutenberg, toman el estilo de GeneratePress. En la home: menú ⋮ → Editor de código → pega donde quieras la tarjeta → Salir del editor de código.
 - `wordpress/tarjeta-html-personalizado.html`: alternativa para un bloque «HTML personalizado».
+## Página del QR de la charla (/regalo/)
+
+- Tres pantallas seguidas en `regalo/index.html`: 1) newsletter (correo + Apuntarme / Pasar), 2) lista del lanzamiento de Jano con oferta especial, 3) el regalo (botón según la IA, pack de prompts y bonus para copiar). Lógica en `regalo/regalo.js`, estilos en `regalo/regalo.css`. Sin descargas.
+- `regalo/claude/index.php`: redirección al enlace largo de Claude. Cambia el enlace ahí.
+- Altas: `suscribir.php` (campo `lista` = newsletter o jano; responde JSON a la página) + `confirmar.php` (doble opt-in). Listas y textos de los correos en `privado/regalo.php`. Altas en `privado/suscriptores.csv` (fecha;email;lista;sector;origen;estado); importa solo las `confirmada`.
+- QR en `/mnt/project-files/qr-charla/` (apunta a https://herramientas.jorgelaborda.es/regalo/).

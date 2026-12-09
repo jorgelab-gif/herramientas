@@ -2,3 +2,4 @@ privado/config.php
 privado/limites/*
 !privado/limites/.gitkeep
 *.zip
+privado/suscriptores.csv
