@@ -109,6 +109,34 @@ TOOLS = [
         ],
         "cta": "Solicitar una demostración",
     },
+    {
+        "slug": "cierva",
+        "name": "Cierva",
+        "tagline": "Gestión del estudio para arquitectos autónomos.",
+        "state": "En beta",
+        "access": "abierto",
+        "access_label": "Acceso abierto",
+        "summary": "Proyectos, ofertas de honorarios, facturas, trimestres y memorias de proyecto en un solo sitio, para arquitectos que trabajan por su cuenta.",
+        "what": [
+            "Cierva es una aplicación web para el día a día de un estudio de arquitectura pequeño. Al crear un proyecto lee la ficha catastral, la nota simple y el DNI del cliente y rellena los datos, y desde ahí se preparan la oferta de honorarios por fases, las facturas y los modelos 303 y 130 de cada trimestre.",
+            "También ayuda con la memoria de proyecto: lee los planos y el presupuesto, avisa de los documentos que faltan y prepara un borrador que solo usa datos confirmados y normativa verificada, y deja marcado como pendiente lo que no sabe. Nació en Granada, trabajando con un arquitecto en su día a día.",
+        ],
+        "features": [
+            "Alta de proyectos a partir del catastro, la nota simple y el DNI.",
+            "Ofertas de honorarios por fases, facturas y control de cobros.",
+            "Gastos, libros de IVA y guía de los modelos 303 y 130 casilla a casilla.",
+            "Entregables que el cliente aprueba desde el móvil, con justificante en PDF.",
+            "Borrador de la memoria de proyecto y revisión de memorias con la normativa vigente.",
+        ],
+        "who": "Está en beta con los primeros estudios de arquitectura de Granada.",
+        "how_access": [
+            "Tiene web propia, cierva.es, con los precios, los manuales y las preguntas frecuentes.",
+            "Hay un plan gratis con un proyecto y una prueba de 14 días. Si eres arquitecto, apúntate en «Quiero probarla» para entrar como betatester mientras queden plazas.",
+        ],
+        "cta": "Quiero probarla",
+        "external": "https://cierva.es/quiero-probar",
+        "site": "https://cierva.es/",
+    },
 ]
 
 CUR = ' aria-current="page"'
@@ -195,6 +223,10 @@ def page(title, desc, path, body, noindex=False):
 def badge(tool):
     return f'<span class="badge badge-{tool["access"]}">{esc(tool["access_label"])}</span>'
 
+def names_list():
+    names = [t["name"] for t in TOOLS]
+    return ", ".join(names[:-1]) + " y " + names[-1]
+
 def index():
     cards = "\n".join(f"""    <li class="card">
       <h2><a href="/{t['slug']}/">{esc(t['name'])}</a></h2>
@@ -215,7 +247,7 @@ def index():
   </ul>
 </section>"""
     return page("Herramientas de Jorge Laborda",
-                "Herramientas creadas por Jorge Laborda: Jano Lab, Crawl Lab, Gnomon Lab y Sincro Lab. Qué hace cada una y cómo solicitar acceso.",
+                "Herramientas creadas por Jorge Laborda: " + names_list() + ". Qué hace cada una y cómo solicitar acceso.",
                 "/", body)
 
 def field(name, label, type_="text", auto="", required=True, extra="", hint=""):
@@ -280,6 +312,13 @@ def form(t):
     </form>
     <script src="/assets/form.js" defer></script>"""
 
+def access_block(t):
+    if t.get("external"):
+        site = t.get("site", t["external"])
+        return f"""    <p><a class="button" href="{esc(t['external'])}">{esc(t['cta'])}</a> &nbsp; <a href="{esc(site)}">Ir a {esc(site.split('//')[1].rstrip('/'))}</a></p>"""
+    return f"""    <h3>Solicitar acceso</h3>
+{form(t)}"""
+
 def tool_page(t):
     what = "\n".join(f"    <p>{esc(p)}</p>" for p in t["what"])
     feats = "\n".join(f"      <li>{esc(f)}</li>" for f in t["features"])
@@ -307,8 +346,7 @@ def tool_page(t):
       <dt>Estado</dt><dd>{esc(t['state'])}</dd>
     </dl>
 {how}
-    <h3>Solicitar acceso</h3>
-{form(t)}
+{access_block(t)}
   </section>
 
   <nav class="others" aria-label="Otras herramientas">
@@ -355,7 +393,8 @@ def write(rel, content):
 write("index.html", index())
 for t in TOOLS:
     write(f"{t['slug']}/index.html", tool_page(t))
-    write(f"{t['slug']}/gracias/index.html", thanks(t))
+    if not t.get("external"):
+        write(f"{t['slug']}/gracias/index.html", thanks(t))
 write("404.html", notfound())
 write("privado/plantilla-error.html", error_template())
 write("robots.txt", f"User-agent: *\nDisallow: /privado/\n\nSitemap: {BASE}/sitemap.xml\n")
@@ -363,5 +402,5 @@ urls = ["/"] + [f"/{t['slug']}/" for t in TOOLS]
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
       + "".join(f"  <url><loc>{BASE}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
 write("privado/herramientas.php", "<?php\n// Generado por build.py: herramientas que aceptan solicitudes.\nreturn [\n"
-      + "".join(f"  '{t['slug']}' => '{t['name']}',\n" for t in TOOLS) + "];\n")
+      + "".join(f"  '{t['slug']}' => '{t['name']}',\n" for t in TOOLS if not t.get("external")) + "];\n")
 print("ok", len(urls), "páginas")
