@@ -138,6 +138,30 @@ TOOLS = [
         "external": "https://cierva.es/quiero-probar",
         "site": "https://cierva.es/",
     },
+    {
+        "slug": "factu-lab",
+        "name": "Factu-Lab",
+        "tagline": "Facturación y libros registro para autónomos.",
+        "state": "No disponible",
+        "access": "cerrado",
+        "access_label": "Uso cerrado",
+        "summary": "Emite facturas y prepara los libros registro de ingresos y gastos con el formato que pide Hacienda.",
+        "what": [
+            "Factu-Lab es la herramienta con la que llevo mi propia facturación de autónomo: facturas emitidas, gastos y los libros registro de IVA e IRPF en el formato de la Agencia Tributaria.",
+            "La hice para mí y para dejar de pelearme con hojas de cálculo cada trimestre. De momento solo la uso yo.",
+        ],
+        "features": [
+            "Facturas con series, retención de IRPF y varios tipos de IVA.",
+            "Libro registro de facturas emitidas e ingresos con el formato de Hacienda.",
+            "Resumen por trimestre para preparar las declaraciones.",
+        ],
+        "who": "Solo la uso yo para mi propia facturación.",
+        "how_access": [
+            "No está disponible para otras personas y no admite solicitudes.",
+        ],
+        "cta": "",
+        "noform": True,
+    },
 ]
 
 GAMES_URL = "https://cosas.jorgelaborda.es/"
@@ -343,6 +367,8 @@ def form(t):
     <script src="/assets/form.js" defer></script>"""
 
 def access_block(t):
+    if t.get("noform"):
+        return ""
     if t.get("external"):
         site = t.get("site", t["external"])
         return f"""    <p><a class="button" href="{esc(t['external'])}">{esc(t['cta'])}</a> &nbsp; <a href="{esc(site)}">Ir a {esc(host(site))}</a></p>"""
@@ -423,7 +449,7 @@ def write(rel, content):
 write("index.html", index())
 for t in TOOLS:
     write(f"{t['slug']}/index.html", tool_page(t))
-    if not t.get("external"):
+    if not (t.get("external") or t.get("noform")):
         write(f"{t['slug']}/gracias/index.html", thanks(t))
 write("404.html", notfound())
 write("privado/plantilla-error.html", error_template())
@@ -432,5 +458,5 @@ urls = ["/"] + [f"/{t['slug']}/" for t in TOOLS]
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
       + "".join(f"  <url><loc>{BASE}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
 write("privado/herramientas.php", "<?php\n// Generado por build.py: herramientas que aceptan solicitudes.\nreturn [\n"
-      + "".join(f"  '{t['slug']}' => '{t['name']}',\n" for t in TOOLS if not t.get("external")) + "];\n")
+      + "".join(f"  '{t['slug']}' => '{t['name']}',\n" for t in TOOLS if not (t.get("external") or t.get("noform"))) + "];\n")
 print("ok", len(urls), "páginas")
